@@ -36,12 +36,13 @@ set(CONTROL_SOURCES
   src/interfaces/robot_state.cpp
   src/robots/husky/husky_controller.cpp
 
+  ## planner
+  src/planner/base_planner.cpp
+
   ## misc conversion files
   src/utils/conversions.cpp
   src/utils/math.cpp
 
-  ## planner
-  # src/planner/planner.cpp
 )
 add_library(control_core ${CONTROL_SOURCES})
 ament_target_dependencies(control_core
@@ -57,13 +58,17 @@ add_executable(control_node src/main.cpp)
 target_link_libraries(control_node PRIVATE control_core)
 ament_target_dependencies(control_node PUBLIC rclcpp)
 
+add_executable(base_planner_node src/planner/main.cpp)
+target_link_libraries(base_planner_node PRIVATE control_core)
+ament_target_dependencies(base_planner_node PUBLIC rclcpp)
+
 install(
   DIRECTORY include/
   DESTINATION include
 )
 
 install(
-  TARGETS control_core control_node
+  TARGETS control_core control_node base_planner_node
   ARCHIVE DESTINATION lib
   LIBRARY DESTINATION lib
   RUNTIME DESTINATION lib/control

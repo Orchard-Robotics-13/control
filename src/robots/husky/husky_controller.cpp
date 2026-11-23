@@ -14,6 +14,11 @@ namespace control::husky
     odo_sub_ = this->create_subscription<nav_msgs::msg::Odometry>(
         "a300_00000/platform/odom", 10, std::bind(&HuskyController::odomCallback, this, std::placeholders::_1));
 
+    path_sub_ = this->create_subscription<nav_msgs::msg::Path>(
+        "/planner/waypoints",
+        rclcpp::QoS(rclcpp::KeepLast(1)).transient_local(),
+        std::bind(&HuskyController::pathCallback, this, std::placeholders::_1));
+
     // timer
     timer_ = this->create_wall_timer(std::chrono::milliseconds(500),
                                      std::bind(&HuskyController::publishVelocity, this));
@@ -33,10 +38,27 @@ namespace control::husky
       odom_ = msg;
     }
 
+    // RCLCPP_INFO(
+    //     this->get_logger(),
+    //     "ODOM Message with value: %f",
+    //     odom_x_);
+  }
+
+  void HuskyController::pathCallback(const nav_msgs::msg::Path::SharedPtr msg)
+  {
+    if (msg->poses.empty()) {
+      RCLCPP_WARN(this->get_logger(), "Received an empty planner path");
+      return;
+    }
+
+    const auto & position = msg->poses.front().pose.position;
+    set_target(position.x, position.y);
     RCLCPP_INFO(
         this->get_logger(),
-        "ODOM Message with value: %f",
-        odom_x_);
+        "Received %zu waypoints; current target is (%.3f, %.3f)",
+        msg->poses.size(),
+        target_x_,
+        target_y_);
   }
 
   void HuskyController::reset()
@@ -62,7 +84,7 @@ namespace control::husky
   // Publish desired velocity // runs on timer 500 ms atm
   void HuskyController::publishVelocity()
   {
-    vel_ = 3.0 ; 
+    vel_ = 0.0 ; 
     geometry_msgs::msg::TwistStamped cmd;
 
     cmd.header.stamp = this->now();
@@ -73,11 +95,11 @@ namespace control::husky
     cmd.twist.angular.z = angular_vel_;
 
     pubCmdVel_->publish(cmd);
-    RCLCPP_INFO(
-        this->get_logger(),
-        "Published to /a300_00000/cmd_vel: linear.x=%.3f, angular.z=%.3f",
-        cmd.twist.linear.x,
-        cmd.twist.angular.z);
+    // RCLCPP_INFO(
+    //     this->get_logger(),
+    //     "Published to /a300_00000/cmd_vel: linear.x=%.3f, angular.z=%.3f",
+    //     cmd.twist.linear.x,
+    //     cmd.twist.angular.z);
   }
 
 }

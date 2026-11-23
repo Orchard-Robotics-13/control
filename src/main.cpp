@@ -6,18 +6,20 @@ int main(int argc, char ** argv)
 
   // create a node for the HuskyController
   auto controller = std::make_shared<control::husky::HuskyController>();
+    // auto planner =  std::make_shared<control::planner::BasePlanner>();
+
 
   // create planner node 
   // auto planner = std::make_shared<control::planner>(); -- to be intiated once planner is ready - node 
   // rclcpp::spin(planner); 
 
   // when running 2 nodes
-  //   // Create an executor
+    // Create an executor
   // rclcpp::executors::MultiThreadedExecutor executor;
 
-  // // Add nodes to the executor
-  // executor.add_node(node1);
-  // executor.add_node(node2);
+  // Add nodes to the executor
+  // executor.add_node(controller);
+  // executor.add_node(planner);
 
   // // Spin the executor
   // executor.spin();

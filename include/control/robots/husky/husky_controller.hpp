@@ -8,6 +8,7 @@
 #include "rclcpp/rclcpp.hpp"
 #include "geometry_msgs/msg/twist.hpp"
 #include "nav_msgs/msg/odometry.hpp"
+#include "nav_msgs/msg/path.hpp"
 #include "geometry_msgs/msg/twist_stamped.hpp"
 /**
  * @brief  Husky Communication interface
@@ -82,6 +83,7 @@ namespace control::husky
     void set_target(double target_x, double target_y);
     RobotState compute_command(const RobotState &state);
     void odomCallback(const nav_msgs::msg::Odometry &msg);
+    void pathCallback(const nav_msgs::msg::Path::SharedPtr msg);
     void publishVelocity();
     //  subscriber callbacks:
 
@@ -100,6 +102,7 @@ namespace control::husky
 
     // SUBS
     rclcpp::Subscription<nav_msgs::msg::Odometry>::SharedPtr odo_sub_; //!< Subscription to the odometry topic
+    rclcpp::Subscription<nav_msgs::msg::Path>::SharedPtr path_sub_;
 
     // Timer
     rclcpp::TimerBase::SharedPtr timer_;
