@@ -42,7 +42,6 @@ namespace control
 
   protected:
     void odometry_callback(const nav_msgs::msg::Odometry::SharedPtr message);
-    virtual void publish_velocity_command(const RobotState &command);
 
     RobotState robot_state_{};
 
