@@ -106,6 +106,8 @@ namespace control
      * It does not directly publish a stop command.
      */
     void stop();
+    // distnace to goal - TO Implement
+
 
   private:
     RobotState state_{};

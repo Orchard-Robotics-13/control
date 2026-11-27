@@ -85,6 +85,10 @@ namespace control::husky
     void odomCallback(const nav_msgs::msg::Odometry &msg);
     void pathCallback(const nav_msgs::msg::Path::SharedPtr msg);
     void publishVelocity();
+    // distance to goal 
+    // speed controller - private ?? 
+
+
     //  subscriber callbacks:
 
   private:

@@ -39,6 +39,7 @@ namespace control
     virtual void reset() = 0;
     virtual void set_target(double target_x, double target_y) = 0;
     virtual RobotState compute_command(const RobotState &state) = 0;
+    // virtual distance_to_goal()
 
   protected:
     void odometry_callback(const nav_msgs::msg::Odometry::SharedPtr message);

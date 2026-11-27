@@ -26,7 +26,7 @@ void BaseController::odometry_callback(const nav_msgs::msg::Odometry::SharedPtr 
   robot_state_.linear_velocity = twist.linear.x;
   robot_state_.angular_velocity = twist.angular.z;
 
-  publish_velocity_command(compute_command(robot_state_));
+  // publish_velocity_command(compute_command(robot_state_));
 }
 
 }  // namespace control
