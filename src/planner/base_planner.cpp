@@ -11,6 +11,8 @@ namespace control::planner
 
 /**
  * @brief Constructs the base planner node and initializes its configuration.
+ * The idea of the planner node is to send a list of ORDERED waypoints to the controller.
+//  * the controller is to decide which robot gets what points
  *
  * @param options ROS 2 node options used to initialize the node.
  *
@@ -46,6 +48,8 @@ BasePlanner::BasePlanner(const rclcpp::NodeOptions & options)
   }
 
   // Retain the most recent path for later subscribers.
+
+  // DEV NEEDED CHANGE TO ACTION RATHER THAN TOPIC node.
   const auto qos = rclcpp::QoS(rclcpp::KeepLast(1)).transient_local();
   path_publisher_ = create_publisher<nav_msgs::msg::Path>("/planner/waypoints", qos);
 
