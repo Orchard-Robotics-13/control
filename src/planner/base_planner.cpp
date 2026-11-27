@@ -9,13 +9,22 @@
 namespace control::planner
 {
 
-BasePlanner::BasePlanner()
-: rclcpp::Node("base_planner")
+/**
+ * @brief Constructs the base planner node and initializes its configuration.
+ *
+ * @param options ROS 2 node options used to initialize the node.
+ *
+ * @throws std::invalid_argument if planner parameters are invalid.
+ */
+BasePlanner::BasePlanner(const rclcpp::NodeOptions & options)
+: rclcpp::Node("base_planner", options)
 {
+  // Load two-dimensional waypoints and the frame used for the output path.
   const auto coordinates = declare_parameter<std::vector<double>>(
     "waypoints", std::vector<double>{});
   frame_id_ = declare_parameter<std::string>("frame_id", "map");
 
+  // Validate parameter structure and values before constructing waypoint poses.
   if (frame_id_.empty()) {
     throw std::invalid_argument("The planner frame_id parameter must not be empty");
   }
@@ -36,6 +45,7 @@ BasePlanner::BasePlanner()
     waypoints.push_back(point);
   }
 
+  // Retain the most recent path for later subscribers.
   const auto qos = rclcpp::QoS(rclcpp::KeepLast(1)).transient_local();
   path_publisher_ = create_publisher<nav_msgs::msg::Path>("/planner/waypoints", qos);
 
@@ -47,6 +57,13 @@ BasePlanner::BasePlanner()
   publish_waypoints(waypoints);
 }
 
+/**
+ * @brief Publishes waypoint points as stamped poses in a ROS 2 path.
+ *
+ * @param waypoints Points to convert into ordered PoseStamped path poses.
+ *
+ * @throws std::invalid_argument if any waypoint coordinate is non-finite.
+ */
 void BasePlanner::publish_waypoints(
   const std::vector<geometry_msgs::msg::Point> & waypoints)
 {

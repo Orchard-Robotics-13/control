@@ -18,3 +18,8 @@ ros2 run control base_planner_node --ros-args -p 'waypoints:=[1.0, 2.0, 3.0, 4.0
 
 The Husky controller subscribes to this path and uses its first waypoint as its
 current target.
+
+The live waypoint integration test expects the simulator and robot controller to
+be running. Run it with `RUN_LIVE_ROBOT_TESTS=1 colcon test --packages-select
+control --ctest-args -R test_planner_waypoints`. It checks that odometry comes
+within 0.5 m of each configured waypoint.

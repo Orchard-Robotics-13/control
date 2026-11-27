@@ -75,7 +75,22 @@ install(
 )
 
 if(BUILD_TESTING)
+  find_package(ament_cmake_gtest REQUIRED)
   find_package(ament_lint_auto REQUIRED)
+
+  ament_add_gtest(test_planner_waypoints
+    testing/test_planner_waypoints.cpp
+  )
+  if(TARGET test_planner_waypoints)
+    target_link_libraries(test_planner_waypoints control_core)
+    ament_target_dependencies(test_planner_waypoints
+      geometry_msgs
+      nav_msgs
+      rclcpp
+    )
+    set_tests_properties(test_planner_waypoints PROPERTIES TIMEOUT 220)
+  endif()
+
   set(ament_cmake_copyright_FOUND TRUE)
   set(ament_cmake_cpplint_FOUND TRUE)
   ament_lint_auto_find_test_dependencies()
